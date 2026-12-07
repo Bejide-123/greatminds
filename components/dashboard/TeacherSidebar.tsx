@@ -10,6 +10,7 @@ import {
   Brain,
   ClipboardList,
   Clock,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/teacher-data";
@@ -25,31 +26,63 @@ const ICON_MAP: Record<string, LucideIcon> = {
   clock: Clock,
 };
 
-export default function TeacherSidebar() {
+type TeacherSidebarProps = {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+};
+
+export default function TeacherSidebar({
+  mobileOpen = false,
+  onClose,
+}: TeacherSidebarProps) {
   const { user } = useUser();
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-64 bg-[#0B1D3A] z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div className="flex flex-col">
-        {/* Logo */}
-        <div className="h-16 px-space-lg flex items-center gap-space-sm bg-[#08152b]">
-          <Image
-            src="/Greatminds-International-School-Crest.png"
-            alt="Great Minds Nursery and Primary School Crest"
-            width={36}
-            height={36}
-            className="h-8 w-auto object-contain"
-          />
-          <div className="flex flex-col">
-            <span className="font-title-md text-headline-sm text-surface-container-lowest leading-tight tracking-tight">
-              Greatminds
-            </span>
-            <span className="font-label-sm text-label-sm text-primary-fixed-dim tracking-wider uppercase">
-              International School
-            </span>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed left-0 top-0 h-full w-64 bg-[#0B1D3A] z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-transform duration-200 lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex flex-col">
+          {/* Logo */}
+          <div className="h-16 px-space-lg flex items-center justify-between gap-space-sm bg-[#08152b]">
+            <div className="flex items-center gap-space-sm">
+              <Image
+                src="/Greatminds-International-School-Crest.png"
+                alt="Great Minds Nursery and Primary School Crest"
+                width={36}
+                height={36}
+                className="h-8 w-auto object-contain"
+              />
+              <div className="flex flex-col">
+                <span className="font-title-md text-headline-sm text-surface-container-lowest leading-tight tracking-tight">
+                  Greatminds
+                </span>
+                <span className="font-label-sm text-label-sm text-primary-fixed-dim tracking-wider uppercase">
+                  International School
+                </span>
+              </div>
+            </div>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close navigation menu"
+                className="lg:hidden p-1.5 rounded-lg text-primary-fixed-dim hover:text-surface-container-lowest hover:bg-[#122B55] transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
-        </div>
 
         {/* Role switcher */}
         <div className="px-space-md pt-space-md pb-space-sm">
@@ -90,6 +123,7 @@ export default function TeacherSidebar() {
               <Link
                 key={item.key}
                 href={item.href}
+                onClick={onClose}
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
@@ -141,5 +175,6 @@ export default function TeacherSidebar() {
         <LogoutButton />
       </div>
     </aside>
+    </>
   );
 }

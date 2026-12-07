@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import TeacherSidebar from "@/components/dashboard/TeacherSidebar";
-import TeacherHeader from "@/components/dashboard/TeacherHeader";
+import TeacherPortalShell from "@/components/dashboard/TeacherPortalShell";
 import TeacherWelcomeBanner from "@/components/dashboard/TeacherWelcomeBanner";
 import ClassCohortCard from "@/components/dashboard/ClassCohortCard";
 import AssessmentPulse from "@/components/dashboard/AssessmentPulse";
@@ -19,14 +18,8 @@ export const metadata: Metadata = {
 
 export default function TeacherDashboardPage() {
   return (
-    <>
-      <TeacherSidebar />
-
-      <div className="pl-64">
-        <TeacherHeader />
-
-        <main className="relative pt-16 bg-background w-full px-gutter-lg pb-space-2xl">
-          <div className="flex flex-col w-full gap-space-xl pt-space-xl">
+    <TeacherPortalShell>
+      <div className="flex flex-col w-full gap-space-xl pt-space-lg sm:pt-space-xl">
             <TeacherWelcomeBanner />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
@@ -44,9 +37,7 @@ export default function TeacherDashboardPage() {
 
             <CurriculumSubjects />
             <ValidationStrip />
-          </div>
-        </main>
       </div>
-    </>
+    </TeacherPortalShell>
   );
 }

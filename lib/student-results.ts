@@ -89,3 +89,14 @@ export function termDisplayName(term: StudentResultRecord["term"]) {
   const termName = term.name.charAt(0) + term.name.slice(1).toLowerCase();
   return `${termName} Term ${term.sessionName}`;
 }
+
+export function preferredStudentResult(results: StudentResultRecord[]) {
+  return (
+    results.find(
+      (result) => result.term.sessionIsCurrent && result.term.isCurrent,
+    ) ??
+    results.find((result) => studentResultIsApproved(result)) ??
+    results[0] ??
+    null
+  );
+}

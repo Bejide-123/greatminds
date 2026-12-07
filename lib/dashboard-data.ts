@@ -69,9 +69,9 @@ export const CALENDAR = [
 export const NAV_ITEMS = [
   { key: "dashboard", href: "/dashboard/pupil", label: "Pupil Dashboard", icon: "stars", badge: { text: "Active", color: "bg-secondary-container text-on-secondary" } },
   { key: "results", href: "/dashboard/pupil/results", label: "Terminal Report Sheet", icon: "fact_check", badge: { text: "Term 1 Ready", color: "bg-tertiary-container text-on-tertiary-container" } },
-  { key: "homework", href: "/dashboard/pupil/homework", label: "Daily Homework", icon: "book", badge: { text: "3 Due", color: "bg-surface-container-lowest/15 text-surface-container-lowest" } },
-  { key: "timetable", href: "/dashboard/pupil/timetable", label: "Class Timetable & Recess", icon: "clock" },
-  { key: "fees", href: "/dashboard/pupil/fees", label: "School Fees", icon: "credit_card", badge: { text: "Cleared", color: "bg-tertiary-container text-on-tertiary-container" } },
+  { key: "homework", href: "/dashboard/pupil/homework", label: "Daily Homework", icon: "book", disabled: true },
+  { key: "timetable", href: "/dashboard/pupil/timetable", label: "Class Timetable & Recess", icon: "clock", disabled: true },
+  { key: "fees", href: "/dashboard/pupil/fees", label: "School Fees", icon: "credit_card", disabled: true },
   { key: "profile", href: "/dashboard/pupil/profile", label: "Pupil Profile & Details", icon: "person" },
-  { key: "messages", href: "/dashboard/pupil/messages", label: "Message Mrs. Danladi", icon: "message", dot: true },
+  { key: "messages", href: "/dashboard/pupil/messages", label: "Message Mrs. Danladi", icon: "message", disabled: true },
 ] as const;

@@ -14,9 +14,9 @@ export default function AttendancePage() {
       title="Attendance"
       description="Review class attendance and follow up on pupils who need support."
     >
-      <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
-        <ClassCohortCard />
-        <AttentionQueue />
+      <div className="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-12">
+        <ClassCohortCard className="xl:col-span-4" />
+        <AttentionQueue className="xl:col-span-8" />
       </div>
     </TeacherSectionPage>
   );

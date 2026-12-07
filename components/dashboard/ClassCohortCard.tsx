@@ -52,7 +52,11 @@ function isCohortData(value: unknown): value is CohortData {
   );
 }
 
-export default function ClassCohortCard() {
+export default function ClassCohortCard({
+  className: containerClassName = "lg:col-span-4",
+}: {
+  className?: string;
+}) {
   const { user } = useUser();
   const [cohort, setCohort] = useState<CohortData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,11 +116,13 @@ export default function ClassCohortCard() {
     : "Active Class Roster • Homeroom Lead";
 
   return (
-    <div className="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+    <div
+      className={`min-w-0 bg-surface-container-lowest rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col justify-between ${containerClassName}`}
+    >
       <div>
-        <div className="flex items-center justify-between pb-space-sm">
+        <div className="flex flex-wrap items-center justify-between gap-space-xs pb-space-sm">
           <div className="flex items-center gap-space-xs">
-            <Users className="text-primary w-[22px] h-[22px]" />
+            <Users className="text-primary w-[22px] h-[22px] shrink-0" />
             <span className="font-title-md text-title-md text-on-surface">
               Assigned Cohort
             </span>
@@ -126,7 +132,7 @@ export default function ClassCohortCard() {
           </span>
         </div>
 
-        <div className="mt-space-md flex items-baseline gap-space-xs">
+        <div className="mt-space-md flex flex-wrap items-baseline gap-x-space-xs gap-y-0.5">
           <span className="font-headline-xl text-headline-xl text-primary font-bold">
             {loading ? "—" : error ? "—" : total}
           </span>
@@ -140,7 +146,7 @@ export default function ClassCohortCard() {
       </div>
 
       <div className="mt-space-lg pt-space-md bg-surface-container-low rounded-lg p-space-md">
-        <div className="flex justify-between items-center mb-space-xs">
+        <div className="flex flex-wrap justify-between items-center gap-space-xs mb-space-xs">
           <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
             Demographic Breakdown
           </span>
@@ -170,7 +176,7 @@ export default function ClassCohortCard() {
           )}
         </div>
 
-        <div className="flex justify-between items-center mt-space-sm text-body-sm font-label-md">
+        <div className="flex flex-wrap justify-between items-center gap-space-sm mt-space-sm text-body-sm font-label-md">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-secondary-container inline-block" />
             <span className="text-on-surface font-title-md">
@@ -196,7 +202,7 @@ export default function ClassCohortCard() {
         </div>
       </div>
 
-      <div className="mt-space-md flex items-center justify-between text-body-sm text-on-surface-variant pt-space-xs">
+      <div className="mt-space-md flex flex-wrap items-center justify-between gap-space-xs text-body-sm text-on-surface-variant pt-space-xs">
         <span className="flex items-center gap-1 font-label-sm text-label-sm">
           <CheckCircle2 className="w-4 h-4 text-tertiary-container" />
           Live Class Roster

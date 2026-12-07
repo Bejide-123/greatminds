@@ -93,21 +93,13 @@ export default function Sidebar() {
           if (!Icon) return null;
 
           const isActive = pathname === item.href;
+          const isDisabled = "disabled" in item && item.disabled;
 
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
-                isActive
-                  ? "border-l-[3px] border-secondary-container bg-[#122B55] text-surface-container-lowest"
-                  : "border-l-[3px] border-transparent text-primary-fixed-dim hover:bg-[#122B55] hover:text-surface-container-lowest"
-              }`}
-            >
+          const itemContent = (
+            <>
               <Icon
                 className={`h-[18px] w-[18px] shrink-0 ${
-                  isActive
+                  isActive && !isDisabled
                     ? "text-secondary-container"
                     : "text-outline-variant"
                 }`}
@@ -116,23 +108,55 @@ export default function Sidebar() {
 
               <span
                 className={`min-w-0 flex-1 text-[13px] ${
-                  isActive ? "font-semibold" : "font-medium"
+                  isActive && !isDisabled ? "font-semibold" : "font-medium"
                 }`}
               >
                 {item.label}
               </span>
 
-              {"badge" in item && item.badge && (
+              {isDisabled ? (
+                <span className="text-[10px] font-semibold text-primary-fixed-dim/70">
+                  Coming soon
+                </span>
+              ) : "badge" in item && item.badge ? (
                 <span
                   className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${item.badge.color}`}
                 >
                   {item.badge.text}
                 </span>
-              )}
+              ) : null}
 
-              {"dot" in item && item.dot && (
+              {!isDisabled && "dot" in item && item.dot && (
                 <span className="h-2 w-2 rounded-full bg-secondary-container" />
               )}
+            </>
+          );
+
+          const className = `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+            isDisabled
+              ? "cursor-not-allowed border-l-[3px] border-transparent text-primary-fixed-dim/60"
+              : isActive
+                ? "border-l-[3px] border-secondary-container bg-[#122B55] text-surface-container-lowest"
+                : "border-l-[3px] border-transparent text-primary-fixed-dim hover:bg-[#122B55] hover:text-surface-container-lowest"
+          }`;
+
+          return isDisabled ? (
+            <div
+              key={item.key}
+              aria-disabled="true"
+              title="Coming soon"
+              className={className}
+            >
+              {itemContent}
+            </div>
+          ) : (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              className={className}
+            >
+              {itemContent}
             </Link>
           );
         })}
