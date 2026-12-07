@@ -1,11 +1,115 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Users, CheckCircle2, ArrowRight } from "lucide-react";
-import { COHORT } from "@/lib/teacher-data";
 import { useUser } from "@/components/auth/UserProvider";
+
+type GenderStat = {
+  count: number;
+  percent: number;
+};
+
+type CohortData = {
+  classId: string;
+  className: string;
+  total: number;
+  girls: GenderStat;
+  boys: GenderStat;
+  ageRange: { min: number; max: number } | null;
+};
+
+function isGenderStat(value: unknown): value is GenderStat {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "count" in value &&
+    typeof value.count === "number" &&
+    "percent" in value &&
+    typeof value.percent === "number"
+  );
+}
+
+function isCohortData(value: unknown): value is CohortData {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  const validAgeRange =
+    v.ageRange === null ||
+    (typeof v.ageRange === "object" &&
+      v.ageRange !== null &&
+      "min" in v.ageRange &&
+      typeof v.ageRange.min === "number" &&
+      "max" in v.ageRange &&
+      typeof v.ageRange.max === "number");
+
+  return (
+    typeof v.classId === "string" &&
+    typeof v.className === "string" &&
+    typeof v.total === "number" &&
+    isGenderStat(v.girls) &&
+    isGenderStat(v.boys) &&
+    validAgeRange
+  );
+}
 
 export default function ClassCohortCard() {
   const { user } = useUser();
+  const [cohort, setCohort] = useState<CohortData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadCohort() {
+      try {
+        const response = await fetch("/api/teacher/cohort", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          const message =
+            typeof payload === "object" &&
+            payload !== null &&
+            "error" in payload &&
+            typeof payload.error === "string"
+              ? payload.error
+              : "Unable to load cohort data.";
+          throw new Error(message);
+        }
+        if (!isCohortData(payload)) {
+          throw new Error("Cohort service returned an invalid response.");
+        }
+        setCohort(payload);
+        setError(null);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load cohort data."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadCohort();
+    return () => controller.abort();
+  }, []);
+
+  const className = cohort?.className ?? user?.className ?? "Assigned Class";
+  const total = cohort?.total ?? 0;
+  const girls = cohort?.girls ?? { count: 0, percent: 0 };
+  const boys = cohort?.boys ?? { count: 0, percent: 0 };
+
+  const subtitle = cohort?.ageRange
+    ? cohort.ageRange.min === cohort.ageRange.max
+      ? `Age ${cohort.ageRange.min} Years • Homeroom Lead`
+      : `Ages ${cohort.ageRange.min}–${cohort.ageRange.max} Years • Homeroom Lead`
+    : "Active Class Roster • Homeroom Lead";
 
   return (
     <div className="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
@@ -18,20 +122,20 @@ export default function ClassCohortCard() {
             </span>
           </div>
           <span className="font-label-sm text-label-sm uppercase bg-surface-container text-primary font-bold px-space-sm py-0.5 rounded-full">
-            {user?.className ?? "Staff"}
+            {cohort?.className ?? user?.className ?? "Staff"}
           </span>
         </div>
 
         <div className="mt-space-md flex items-baseline gap-space-xs">
           <span className="font-headline-xl text-headline-xl text-primary font-bold">
-            {COHORT.total}
+            {loading ? "—" : error ? "—" : total}
           </span>
           <span className="font-body-md text-body-sm text-on-surface-variant">
-            Pupils Enrolled in {COHORT.classroom}
+            {total === 1 ? "Pupil" : "Pupils"} Enrolled in {className}
           </span>
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-          {COHORT.subtitle}
+          {loading ? "Loading class roster..." : error ? error : subtitle}
         </p>
       </div>
 
@@ -41,65 +145,68 @@ export default function ClassCohortCard() {
             Demographic Breakdown
           </span>
           <span className="font-label-sm text-label-sm text-primary font-bold">
-            100% Attendance Rate
+            {loading
+              ? "Loading..."
+              : total === 0
+                ? "No Active Pupils"
+                : `${total} Active ${total === 1 ? "Pupil" : "Pupils"}`}
           </span>
         </div>
 
         <div className="w-full h-3 rounded-full bg-surface-container overflow-hidden flex">
-          <div
-            className="bg-secondary-container h-full transition-all duration-500"
-            style={{ width: `${COHORT.girls.percent}%` }}
-            title={`Girls: ${COHORT.girls.count} (${COHORT.girls.percent}%)`}
-          />
-          <div
-            className="bg-primary h-full transition-all duration-500"
-            style={{ width: `${COHORT.boys.percent}%` }}
-            title={`Boys: ${COHORT.boys.count} (${COHORT.boys.percent}%)`}
-          />
+          {!loading && !error && total > 0 && (
+            <>
+              <div
+                className="bg-secondary-container h-full transition-all duration-500"
+                style={{ width: `${(girls.count / total) * 100}%` }}
+                title={`Girls: ${girls.count} (${girls.percent}%)`}
+              />
+              <div
+                className="bg-primary h-full transition-all duration-500"
+                style={{ width: `${(boys.count / total) * 100}%` }}
+                title={`Boys: ${boys.count} (${boys.percent}%)`}
+              />
+            </>
+          )}
         </div>
 
         <div className="flex justify-between items-center mt-space-sm text-body-sm font-label-md">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-secondary-container inline-block" />
             <span className="text-on-surface font-title-md">
-              {COHORT.girls.count} Girls
+              {loading || error
+                ? "— Girls"
+                : `${girls.count} ${girls.count === 1 ? "Girl" : "Girls"}`}
             </span>
             <span className="text-on-surface-variant font-body-sm">
-              ({COHORT.girls.percent}%)
+              ({loading || error ? "—" : `${girls.percent}%`})
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
             <span className="text-on-surface font-title-md">
-              {COHORT.boys.count} Boys
+              {loading || error
+                ? "— Boys"
+                : `${boys.count} ${boys.count === 1 ? "Boy" : "Boys"}`}
             </span>
             <span className="text-on-surface-variant font-body-sm">
-              ({COHORT.boys.percent}%)
+              ({loading || error ? "—" : `${boys.percent}%`})
             </span>
           </div>
-        </div>
-
-        <div className="mt-space-sm pt-space-xs border-t border-surface-container flex flex-wrap items-center justify-between gap-1 text-[11px] text-on-surface-variant">
-          {COHORT.houses.map((h) => (
-            <span key={h.name} className="flex items-center gap-1">
-              <span className={`w-2 h-2 rounded-full ${h.color}`} />
-              {h.name}: {h.count}
-            </span>
-          ))}
         </div>
       </div>
 
       <div className="mt-space-md flex items-center justify-between text-body-sm text-on-surface-variant pt-space-xs">
         <span className="flex items-center gap-1 font-label-sm text-label-sm">
           <CheckCircle2 className="w-4 h-4 text-tertiary-container" />
-          Daily Roll Completed
+          Live Class Roster
         </span>
-        <a
-          href="#"
+        <Link
+          href="/dashboard/gradebook"
           className="font-label-md text-label-sm text-primary hover:text-secondary-container transition-colors flex items-center gap-0.5"
         >
           View Pupil Profiles <ArrowRight className="w-[14px] h-[14px]" />
-        </a>
+        </Link>
       </div>
     </div>
   );
