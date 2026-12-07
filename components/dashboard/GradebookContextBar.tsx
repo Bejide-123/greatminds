@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/components/auth/UserProvider";
 import {
-  completedSubjectCount,
+  completedCompulsorySubjectCount,
   type GradebookScore,
   type GradebookSubject,
 } from "@/lib/gradebook-api";
@@ -50,9 +50,17 @@ export default function GradebookContextBar({
   onSubmit,
 }: GradebookContextBarProps) {
   const { user } = useUser();
-  const completed = completedSubjectCount(subjects, scores);
+  const requiredSubjectCount = subjects.filter(
+    (subject) => subject.isCompulsory,
+  ).length;
+  const completedRequiredSubjectCount = completedCompulsorySubjectCount(
+    subjects,
+    scores,
+  );
   const canSubmit =
-    subjects.length > 0 && completed === subjects.length && !disabled;
+    subjects.length > 0 &&
+    completedRequiredSubjectCount === requiredSubjectCount &&
+    !disabled;
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-surface-container-high/60">
@@ -138,12 +146,17 @@ export default function GradebookContextBar({
         <button
           type="button"
           onClick={onSubmit}
-          disabled={!canSubmit || isSaving || isSubmitting}
+          disabled={disabled || isSaving || isSubmitting || subjects.length === 0}
           className="flex items-center gap-1.5 px-space-lg py-2 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary transition-all font-title-md text-body-sm shadow-sm font-semibold"
         >
           <ShieldCheck className="w-[18px] h-[18px]" />
           <span>{isSubmitting ? "Submitting..." : "Submit for Review"}</span>
         </button>
+        {!canSubmit && !disabled && requiredSubjectCount > 0 && (
+          <span className="text-xs text-on-surface-variant" role="status">
+            Enter CA and exam scores for every compulsory subject.
+          </span>
+        )}
       </div>
     </div>
   );

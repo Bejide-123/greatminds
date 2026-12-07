@@ -3,6 +3,7 @@ export type GradebookSubject = {
   code: string;
   name: string;
   sortOrder: number;
+  isCompulsory: boolean;
 };
 
 export type GradebookScore = {
@@ -145,7 +146,8 @@ export function isGradebookData(value: unknown): value is GradebookData {
         typeof subject.id === "string" &&
         typeof subject.code === "string" &&
         typeof subject.name === "string" &&
-        typeof subject.sortOrder === "number"
+        typeof subject.sortOrder === "number" &&
+        typeof subject.isCompulsory === "boolean"
     ) &&
     data.students.every((student) => {
       if (typeof student !== "object" || student === null) return false;
@@ -208,4 +210,14 @@ export function completedSubjectCount(
     return score?.caScore !== null && score?.caScore !== undefined &&
       score?.examScore !== null && score?.examScore !== undefined;
   }).length;
+}
+
+export function completedCompulsorySubjectCount(
+  subjects: GradebookSubject[],
+  scores: GradebookScore[]
+) {
+  return completedSubjectCount(
+    subjects.filter((subject) => subject.isCompulsory),
+    scores
+  );
 }

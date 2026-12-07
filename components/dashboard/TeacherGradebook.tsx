@@ -14,7 +14,8 @@ import {
   type GradebookScore,
   studentName,
   normalisePsychomotor,
-  PSYCHOMOTOR_TRAITS
+  PSYCHOMOTOR_TRAITS,
+  completedCompulsorySubjectCount,
 } from "@/lib/gradebook-api";
 import { computeGrade } from "@/lib/gradebook-data";
 
@@ -176,6 +177,18 @@ export default function TeacherGradebook() {
 
   async function saveResult(action: "save" | "submit"): Promise<boolean> {
     if (!selectedStudent || !data || locked) return false;
+
+    if (
+      action === "submit" &&
+      completedCompulsorySubjectCount(data.subjects, scores) !==
+        data.subjects.filter((subject) => subject.isCompulsory).length
+    ) {
+      setError(
+        "Enter both CA and exam scores for every compulsory subject before submitting.",
+      );
+      setNotice(null);
+      return false;
+    }
 
     const setBusy = action === "save" ? setIsSaving : setIsSubmitting;
     setBusy(true);

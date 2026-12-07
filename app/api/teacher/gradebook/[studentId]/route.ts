@@ -139,11 +139,13 @@ export async function PUT(
     },
     select: {
       subjectId: true,
+      isCompulsory: true,
     },
   });
 
-  const subjects = classSubjects.map(({ subjectId }) => ({
+  const subjects = classSubjects.map(({ subjectId, isCompulsory }) => ({
     id: subjectId,
+    isCompulsory,
   }));
 
   const activeSubjectIds = new Set(subjects.map((subject) => subject.id));
@@ -245,9 +247,10 @@ export async function PUT(
         }
 
         if (parsed.data.action === "submit") {
-          const allSubjectsScored =
+          const allRequiredSubjectsScored =
             subjects.length > 0 &&
             subjects.every((subject) => {
+              if (!subject.isCompulsory) return true;
               const score = scoreBySubject.get(subject.id);
               return (
                 score?.caScore !== null &&
@@ -257,9 +260,9 @@ export async function PUT(
               );
             });
 
-          if (!allSubjectsScored) {
+          if (!allRequiredSubjectsScored) {
             throw new GradebookRequestError(
-              "Enter both CA and exam scores for every active subject before submitting.",
+              "Enter both CA and exam scores for every compulsory subject before submitting.",
               400,
             );
           }
