@@ -12,71 +12,24 @@ import ResultsToolbar from "@/components/dashboard/ResultsToolbar";
 import SignoffRow from "@/components/dashboard/SignoffRow";
 import SubjectLedger from "@/components/dashboard/SubjectLedger";
 import { StudentResultProvider } from "@/components/dashboard/StudentResultContext";
+import { useStudentResults } from "@/components/dashboard/useStudentResults";
 import {
-  isStudentResultsPayload,
+  preferredStudentResult,
   studentResultIsApproved,
-  type StudentResultRecord,
-  type StudentResultsPayload,
 } from "@/lib/student-results";
 
-function responseError(value: unknown) {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "error" in value &&
-    typeof value.error === "string"
-  ) {
-    return value.error;
-  }
-  return "Unable to load your results.";
-}
-
-function preferredResult(results: StudentResultRecord[]) {
-  return (
-    results.find(
-      (result) => result.term.sessionIsCurrent && result.term.isCurrent
-    ) ??
-    results.find((result) => studentResultIsApproved(result)) ??
-    results[0] ??
-    null
-  );
-}
-
 export default function StudentResultsPortal() {
-  const [data, setData] = useState<StudentResultsPayload | null>(null);
+  const { data, error } = useStudentResults();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadResults() {
-      try {
-        const response = await fetch("/api/student/results", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const payload: unknown = await response.json();
-        if (!response.ok) throw new Error(responseError(payload));
-        if (!isStudentResultsPayload(payload)) {
-          throw new Error("The results service returned an invalid response.");
-        }
-        setData(payload);
-        setSelectedId(preferredResult(payload.results)?.id ?? null);
-      } catch (loadError) {
-        if (!controller.signal.aborted) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "Unable to load your results."
-          );
-        }
-      }
-    }
-
-    void loadResults();
-    return () => controller.abort();
-  }, []);
+    if (!data) return;
+    setSelectedId((current) =>
+      current && data.results.some((result) => result.id === current)
+        ? current
+        : (preferredStudentResult(data.results)?.id ?? null),
+    );
+  }, [data]);
 
   const selectedResult =
     data?.results.find((result) => result.id === selectedId) ?? null;
