@@ -47,12 +47,13 @@ export default function ResultsManagement({
             >
               Review Pending Results
             </a>
-            <button
+            <a
               type="button"
+              href="/dashboard/admin/broadsheet"
               className="px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-primary rounded-lg font-label-md text-label-md font-semibold transition-colors"
             >
               View All Broadsheets
-            </button>
+            </a>
           </div>
         </div>
       </div>
