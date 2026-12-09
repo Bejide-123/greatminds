@@ -3,15 +3,15 @@ export const CREST =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuAbe-O85ZXaBKodbhlru1tMa1HA_d3zbJZTCxQoJZbX6XYRNQVAMQS5a8I_DQyAxg5myyqE40js_UV4QE3nve7GHN8ggGC7SuA01YpCMpst2UAKhfil7JsMDipNebJZSrplC22wPN7beCqUaeYzFCZAg3pZ_fQ8oztdqUg5DayLlGdJytjADiYr9rvlzkP7sZ8Tt-lpy1SB68nNOLPyHdQuBXY9jo-4CEfIhRuxmsE";
 
 export const REPORT_META = {
-  dateIssued: "18th December, 2024",
+  dateIssued: "18th December, 2026",
   authCode: "GMIS-PRI-2024-B4D-0188-A94",
-  resumption: "Monday, 13th January 2025",
+  resumption: "Monday, 4th January 2027",
 } as const;
 
 export const SESSION_OPTIONS = [
+  "2026/2027 Academic Session",
+  "2025/2026 Academic Session",
   "2024/2025 Academic Session",
-  "2023/2024 Academic Session",
-  "2022/2023 Academic Session",
 ];
 
 export const TERM_OPTIONS = [
@@ -29,7 +29,7 @@ export type BiodataItem = {
 
 export const BIODATA: BiodataItem[] = [
   { label: "Pupil's Full Name", value: "Amina C. Adeleke", valueClass: "text-primary font-bold" },
-  { label: "Admission No.", value: "GMIS/PRI/2021/0188" },
+  { label: "Admission No.", value: "GMIS/2021/0188" },
   { label: "Class / Arm", value: "Basic 4 Diamond", valueClass: "text-primary font-semibold" },
   { label: "Age", value: "9 Years" },
   { label: "School House", value: "Ruby Champions", dotColor: "bg-secondary-container" },
@@ -169,7 +169,7 @@ export const SIGNOFFS = {
     signaturePath: "M5 25 Q 25 5, 45 22 T 80 12 T 110 28 T 140 10 T 155 20",
     name: "Mrs. Grace Danladi",
     role: "Class Teacher • Basic 4 Diamond",
-    date: "Signed: 16 Dec 2024",
+    date: "Signed: 16 Dec 2026",
   },
   head: {
     heading: "Head of Primary's Endorsement",
@@ -179,6 +179,6 @@ export const SIGNOFFS = {
     signaturePath: "M10 20 Q 30 2, 60 25 T 90 5 T 130 30 T 150 15",
     name: "Dr. (Mrs.) Folashade Adelekan",
     role: "Head of Primary & Academic Director",
-    date: "Endorsed: 18 Dec 2024",
+    date: "Endorsed: 18 Dec 2026",
   },
 } as const;
